@@ -197,6 +197,71 @@
         </div>
       </div>
 
+      <!-- Sección: Cobertura de Plan de Estudios (Currículo) -->
+      <div v-if="hasCurriculumCompliance" class="result-section curriculum-compliance-section">
+        <div class="compliance-header-row">
+          <h4 class="section-title text-indigo">Análisis de Cobertura del Currículo</h4>
+          
+          <div v-if="submission.subject?.curriculum" class="subject-curriculum-info">
+            <span class="info-label">Plan de Estudios (Referencia):</span>
+            <a :href="getCurriculumUrl(submission.subject.curriculum.url)" target="_blank" class="curr-download-link" title="Descargar currículo de referencia">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="curr-download-icon">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+              </svg>
+              <span>{{ submission.subject.curriculum.original_filename }}</span>
+            </a>
+          </div>
+        </div>
+        
+        <!-- Porcentaje de Cobertura -->
+        <div v-if="curriculumCompliance.coverage_percentage !== undefined" class="coverage-overview">
+          <div class="coverage-bar-container">
+            <span class="coverage-label">Porcentaje de Cobertura Temática:</span>
+            <div class="progress-bar-wrapper">
+              <div class="progress-bar" :style="{ width: `${curriculumCompliance.coverage_percentage}%`, backgroundColor: getCoverageColor(curriculumCompliance.coverage_percentage) }"></div>
+            </div>
+            <span class="coverage-value" :style="{ color: getCoverageColor(curriculumCompliance.coverage_percentage) }">{{ curriculumCompliance.coverage_percentage }}%</span>
+          </div>
+        </div>
+
+        <!-- Observaciones -->
+        <div v-if="curriculumCompliance.observations" class="compliance-observations">
+          <h5>Observaciones de Contenido</h5>
+          <p class="compliance-text">{{ curriculumCompliance.observations }}</p>
+        </div>
+
+        <!-- Temas del Currículo y Cobertura -->
+        <div class="topics-grid" v-if="curriculumCompliance.curriculum_topics?.length || curriculumCompliance.missing_topics?.length || curriculumCompliance.covered_topics?.length">
+          <!-- Temas Faltantes -->
+          <div v-if="curriculumCompliance.missing_topics?.length" class="topics-column missing">
+            <h5>Temas Faltantes ({{ curriculumCompliance.missing_topics.length }})</h5>
+            <ul>
+              <li v-for="(topic, idx) in curriculumCompliance.missing_topics" :key="`missing-${idx}`">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="topic-icon-missing">
+                  <line x1="18" y1="6" x2="6" y2="18"></line>
+                  <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+                <span>{{ topic }}</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Temas Cubiertos -->
+          <div v-if="curriculumCompliance.covered_topics?.length" class="topics-column covered">
+            <h5>Temas Cubiertos ({{ curriculumCompliance.covered_topics.length }})</h5>
+            <ul>
+              <li v-for="(topic, idx) in curriculumCompliance.covered_topics" :key="`covered-${idx}`">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="topic-icon-covered">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+                <span>{{ topic }}</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
       <!-- Sección: Recomendaciones para el Docente -->
       <div v-if="hasIssues && recommendations" class="result-section recommendations-section">
         <h4 class="section-title text-purple">Recomendaciones para el Docente</h4>
@@ -303,6 +368,33 @@ const groupedIssues = computed(() => {
 
   return groups
 })
+
+const curriculumCompliance = computed(() => aiAnalysis.value.curriculum_compliance || {})
+
+const hasCurriculumCompliance = computed(() => {
+  const cc = aiAnalysis.value.curriculum_compliance
+  if (!cc) return false
+  return !!(
+    cc.observations ||
+    cc.coverage_percentage !== undefined ||
+    cc.curriculum_topics?.length ||
+    cc.covered_topics?.length ||
+    cc.missing_topics?.length
+  )
+})
+
+function getCoverageColor(percentage) {
+  if (percentage >= 90) return '#3A6200'
+  if (percentage >= 70) return '#7A4200'
+  return '#CF636B'
+}
+
+function getCurriculumUrl(urlPath) {
+  if (!urlPath) return '#'
+  if (urlPath.startsWith('http')) return urlPath
+  const baseUrl = import.meta.env.VITE_API_URL || 'http://localhost:8000'
+  return `${baseUrl}${urlPath}`
+}
 </script>
 
 <style scoped>
@@ -691,5 +783,174 @@ const groupedIssues = computed(() => {
   color: var(--c-text);
   margin: 0;
   white-space: pre-wrap;
+}
+
+/* Curriculum Compliance Section */
+.curriculum-compliance-section {
+  border-color: rgba(99, 102, 241, 0.2);
+  background: rgba(99, 102, 241, 0.04);
+}
+
+.text-indigo {
+  color: #4f46e5 !important;
+}
+
+.coverage-overview {
+  margin-bottom: 1.25rem;
+}
+
+.coverage-bar-container {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.coverage-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--c-text-muted);
+}
+
+.progress-bar-wrapper {
+  flex: 1;
+  height: 8px;
+  background: var(--c-border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.progress-bar {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.5s ease;
+}
+
+.coverage-value {
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+
+.compliance-observations {
+  margin-bottom: 1.25rem;
+}
+
+.compliance-observations h5,
+.topics-column h5 {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--c-text);
+  margin: 0 0 0.5rem 0;
+}
+
+.compliance-text {
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--c-text-muted);
+  margin: 0;
+}
+
+.topics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.25rem;
+  margin-top: 1rem;
+}
+
+.topics-column {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: 12px;
+  padding: 1rem;
+}
+
+.topics-column.missing {
+  border-color: rgba(207, 99, 107, 0.15);
+  background: rgba(207, 99, 107, 0.02);
+}
+
+.topics-column.covered {
+  border-color: rgba(58, 98, 0, 0.15);
+  background: rgba(213, 237, 171, 0.05);
+}
+
+.topics-column ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.topics-column li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--c-text);
+}
+
+.topic-icon-missing {
+  width: 14px;
+  height: 14px;
+  color: var(--c-danger);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.topic-icon-covered {
+  width: 14px;
+  height: 14px;
+  color: var(--c-success-text);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.compliance-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  border-bottom: 1px solid var(--c-border);
+  padding-bottom: 0.6rem;
+  margin-bottom: 1.25rem;
+}
+
+.compliance-header-row .section-title {
+  border-bottom: none;
+  padding-bottom: 0;
+  margin-bottom: 0;
+}
+
+.subject-curriculum-info {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+}
+
+.info-label {
+  font-weight: 600;
+  color: var(--c-text-muted);
+}
+
+.curr-download-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--c-primary);
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.curr-download-link:hover {
+  text-decoration: underline;
+}
+
+.curr-download-icon {
+  width: 15px;
+  height: 15px;
 }
 </style>

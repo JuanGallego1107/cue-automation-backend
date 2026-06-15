@@ -41,7 +41,7 @@
       </div>
 
       <div v-if="submission.subject" class="meta-row">
-        <span class="meta-label">Materia:</span>
+        <span class="meta-label">Asignatura:</span>
         <span class="meta-val">{{ submission.subject.name }} ({{ submission.subject.code }})</span>
       </div>
 

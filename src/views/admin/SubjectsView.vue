@@ -16,7 +16,7 @@
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
             <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
           </svg>
-          Nueva materia
+          Nueva asignatura
         </button>
       </div>
 
@@ -130,16 +130,16 @@
     </div>
 
     <!-- Modal Crear / Editar -->
-    <BaseModal v-model="showModal" :title="editingSubject ? 'Editar materia' : 'Nueva materia'">
+    <BaseModal v-model="showModal" :title="editingSubject ? 'Editar Asignatura' : 'Nueva Asignatura'">
       <form @submit.prevent="saveSubject" class="form-grid">
         <div class="form-group">
-          <label>Código de la materia</label>
+          <label>Código de la asignatura</label>
           <input v-model="form.code" type="text" placeholder="Ej: MAT-101" required />
           <span v-if="formErrors.code" class="field-error">{{ formErrors.code[0] }}</span>
         </div>
 
         <div class="form-group">
-          <label>Nombre de la materia</label>
+          <label>Nombre de la asignatura</label>
           <input v-model="form.name" type="text" placeholder="Ej: Matemáticas I" required />
           <span v-if="formErrors.name" class="field-error">{{ formErrors.name[0] }}</span>
         </div>
@@ -190,15 +190,15 @@
         <button class="btn-ghost" type="button" @click="showModal = false">Cancelar</button>
         <button class="btn-primary" type="button" @click="saveSubject" :disabled="saving" id="btn-save-subject">
           <span v-if="saving" class="spinner-sm"></span>
-          <span v-else>{{ editingSubject ? 'Guardar cambios' : 'Crear materia' }}</span>
+          <span v-else>{{ editingSubject ? 'Guardar cambios' : 'Crear asignatura' }}</span>
         </button>
       </template>
     </BaseModal>
 
     <!-- Modal Confirmar eliminación -->
-    <BaseModal v-model="showDeleteModal" title="Eliminar materia" width="420px">
+    <BaseModal v-model="showDeleteModal" title="Eliminar asignatura" width="420px">
       <p class="delete-confirm-text">
-        ¿Estás seguro de que deseas eliminar la materia
+        ¿Estás seguro de que deseas eliminar la asignatura
         <strong>{{ deletingSubject?.name }}</strong>?
         Esta acción no se puede deshacer.
       </p>
@@ -371,7 +371,7 @@ async function saveSubject() {
     fetchSubjects()
   } catch (err) {
     const data = err.response?.data
-    formError.value = data?.message || 'Error al guardar la materia'
+    formError.value = data?.message || 'Error al guardar la asignatura'
     if (data?.errors) formErrors.value = data.errors
   } finally {
     saving.value = false
@@ -385,7 +385,7 @@ async function deleteSubject() {
     showDeleteModal.value = false
     fetchSubjects()
   } catch (err) {
-    formError.value = err.response?.data?.message || 'Error al eliminar la materia'
+    formError.value = err.response?.data?.message || 'Error al eliminar la asignatura'
   } finally {
     saving.value = false
   }
