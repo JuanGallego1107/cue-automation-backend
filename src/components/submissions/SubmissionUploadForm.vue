@@ -170,9 +170,9 @@
 
       <!-- 3. Subject Select (Optional) -->
       <div class="form-group">
-        <label for="subject_id">Materia <span class="optional-text">(Opcional)</span></label>
+        <label for="subject_id">Asignatura <span class="optional-text">(Opcional)</span></label>
         <select id="subject_id" v-model="form.subject_id">
-          <option value="">Seleccione una materia</option>
+          <option value="">Seleccione una asignatura</option>
           <option
             v-for="sub in store.subjects"
             :key="sub.id"

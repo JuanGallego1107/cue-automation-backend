@@ -50,7 +50,6 @@ export const useSubmissionStore = defineStore('submission', {
       const activeStatuses = [
         SUBMISSION_STATUS.PENDING,
         SUBMISSION_STATUS.PROCESSING,
-        SUBMISSION_STATUS.PENDING_APPROVAL,
       ]
       return state.submissions.some((s) => activeStatuses.includes(s.status))
     },

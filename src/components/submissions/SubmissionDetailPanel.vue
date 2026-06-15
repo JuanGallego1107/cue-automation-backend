@@ -51,7 +51,7 @@
       </h3>
       <div class="grid-details">
         <div class="detail-item">
-          <span class="label">Materia</span>
+          <span class="label">Asignatura</span>
           <span class="val">
             {{ submission.subject ? `${submission.subject.name} (${submission.subject.code})` : '—' }}
           </span>
