@@ -452,4 +452,23 @@ function formatStatus(status) {
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
+
+@media (max-width: 640px) {
+  .dashboard-page {
+    padding: 0.5rem 0;
+  }
+  .period-banner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+  .recent-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+  .recent-status {
+    align-self: flex-start;
+  }
+}
 </style>

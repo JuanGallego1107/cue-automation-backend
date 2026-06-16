@@ -195,6 +195,7 @@ const groupedPermissions = computed(() => {
   const groups = {
     'Usuarios': [],
     'Seguridad': [],
+    'Asignaturas': [],
     'Otros': []
   }
 
@@ -215,7 +216,7 @@ const groupedPermissions = computed(() => {
   // Group permissions and inject beautiful metadata
   map.forEach((perm) => {
     const meta = permissionMeta[perm.name] || { label: perm.name, group: 'Otros' }
-    groups[meta.group].push({
+     groups[meta.group].push({
       ...perm,
       label: meta.label,
     })
@@ -655,4 +656,16 @@ onMounted(() => {
 }
 
 @keyframes spin { to { transform: rotate(360deg); } }
+
+@media (max-width: 640px) {
+  .page {
+    padding: 0.5rem 0;
+  }
+  .roles-grid {
+    grid-template-columns: 1fr;
+  }
+  .permission-items-grid {
+    grid-template-columns: 1fr;
+  }
+}
 </style>

@@ -953,4 +953,32 @@ function getCurriculumUrl(urlPath) {
   width: 15px;
   height: 15px;
 }
+
+@media (max-width: 640px) {
+  .result-section {
+    padding: 1rem;
+    border-radius: 12px;
+  }
+  .checks-grid {
+    grid-template-columns: 1fr;
+  }
+  .coverage-bar-container {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+  .progress-bar-wrapper {
+    width: 100%;
+  }
+  .compliance-header-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+  .subject-curriculum-info {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+  }
+}
 </style>

@@ -475,4 +475,32 @@ onUnmounted(() => {
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
+
+@media (max-width: 640px) {
+  .page {
+    padding: 0.5rem 0;
+  }
+  .header-main {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .header-title-group {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+  .header-actions {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+  }
+  .header-actions button {
+    width: 100%;
+    justify-content: center;
+  }
+  .banner-content {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
 </style>

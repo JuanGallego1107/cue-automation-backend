@@ -47,7 +47,7 @@
       </div>
 
       <!-- Table -->
-      <div class="table-card">
+      <div class="table-card overflow-x-auto">
         <div v-if="loading" class="table-loading">
           <div class="spinner-lg"></div>
         </div>
@@ -694,4 +694,29 @@ onMounted(() => {
 }
 
 @keyframes spin { to { transform: rotate(360deg); } }
+
+@media (max-width: 640px) {
+  .page {
+    padding: 0.5rem 0;
+  }
+  .page-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+  }
+  .btn-primary {
+    width: 100%;
+    justify-content: center;
+  }
+  .filters-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .filter-select select {
+    width: 100%;
+  }
+  .data-table {
+    min-width: 700px;
+  }
+}
 </style>

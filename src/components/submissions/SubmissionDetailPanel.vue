@@ -378,6 +378,7 @@ const formattedReviewedAt = computed(() => formatDate(props.submission.reviewed_
   border-radius: 6px;
   display: inline-block;
   width: fit-content;
+  word-break: break-all;
 }
 
 .btn-drive-link {
@@ -410,5 +411,23 @@ const formattedReviewedAt = computed(() => formatDate(props.submission.reviewed_
 
 .mb-3 {
   margin-bottom: 0.75rem;
+}
+
+@media (max-width: 640px) {
+  .panel-section {
+    padding: 1rem;
+    border-radius: 12px;
+  }
+  .grid-details {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+  .drive-path {
+    width: 100%;
+    white-space: normal;
+  }
+  .btn-drive-link {
+    width: 100%;
+  }
 }
 </style>

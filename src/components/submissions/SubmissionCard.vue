@@ -312,4 +312,16 @@ function emitClick() {
   width: 14px;
   height: 14px;
 }
+
+@media (max-width: 480px) {
+  .submission-card {
+    padding: 1rem;
+    gap: 0.75rem;
+  }
+  .card-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+}
 </style>

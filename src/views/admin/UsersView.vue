@@ -35,7 +35,7 @@
       </div>
 
       <!-- Table -->
-      <div class="table-card">
+      <div class="table-card overflow-x-auto">
         <div v-if="loading" class="table-loading">
           <div class="spinner-lg"></div>
         </div>
@@ -654,5 +654,23 @@ onMounted(() => {
   overflow: hidden;
   text-overflow: ellipsis;
   max-width: 160px;
+}
+
+@media (max-width: 640px) {
+  .page {
+    padding: 0.5rem 0;
+  }
+  .page-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+  }
+  .btn-primary {
+    width: 100%;
+    justify-content: center;
+  }
+  .data-table {
+    min-width: 600px;
+  }
 }
 </style>

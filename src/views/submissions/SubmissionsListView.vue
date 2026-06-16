@@ -496,4 +496,23 @@ onMounted(async () => {
   background: var(--c-primary-pale);
   color: var(--c-primary);
 }
+
+@media (max-width: 640px) {
+  .page {
+    padding: 0.5rem 0;
+  }
+  .page-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1.25rem;
+  }
+  .header-action-wrapper,
+  .btn-primary {
+    width: 100%;
+    justify-content: center;
+  }
+  .submissions-grid {
+    grid-template-columns: 1fr;
+  }
+}
 </style>

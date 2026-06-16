@@ -296,4 +296,14 @@ async function handleLogin() {
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
+
+@media (max-width: 480px) {
+  .login-card {
+    padding: 2rem 1.5rem;
+    border-radius: 16px;
+  }
+  .login-header {
+    margin-bottom: 1.75rem;
+  }
+}
 </style>

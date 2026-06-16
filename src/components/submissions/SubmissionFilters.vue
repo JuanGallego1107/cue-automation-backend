@@ -250,4 +250,21 @@ function clearAllFilters() {
   width: 13px;
   height: 13px;
 }
+
+@media (max-width: 640px) {
+  .filters-container {
+    padding: 1rem;
+  }
+  .filters-grid {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+  .clear-filters-wrapper {
+    justify-content: center;
+  }
+  .btn-clear {
+    width: 100%;
+    justify-content: center;
+  }
+}
 </style>

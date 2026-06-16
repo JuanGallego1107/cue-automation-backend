@@ -1,5 +1,30 @@
 <template>
-  <div class="app-layout">
+  <div class="app-layout" :class="{ 'mobile-sidebar-open': !sidebarCollapsed }">
+    <!-- Mobile Header -->
+    <header class="mobile-header">
+      <button class="menu-toggle-btn" @click="sidebarCollapsed = !sidebarCollapsed" aria-label="Toggle Menu">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="3" y1="12" x2="21" y2="12"/>
+          <line x1="3" y1="6" x2="21" y2="6"/>
+          <line x1="3" y1="18" x2="21" y2="18"/>
+        </svg>
+      </button>
+      <div class="mobile-brand">
+        <div class="mobile-brand-icon">
+          <img src="/owlsight-logo.svg" alt="Owlsight" class="mobile-brand-logo" />
+        </div>
+        <span class="mobile-brand-name">Owlsight</span>
+      </div>
+      <div style="width: 34px;"></div>
+    </header>
+
+    <!-- Sidebar Overlay for mobile -->
+    <div
+      class="sidebar-overlay"
+      :class="{ visible: !sidebarCollapsed }"
+      @click="sidebarCollapsed = true"
+    ></div>
+
     <!-- Sidebar -->
     <aside class="sidebar" :class="{ collapsed: sidebarCollapsed }">
       <div class="sidebar-header">
@@ -125,12 +150,13 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
+import { ref, computed, onMounted, watch } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores/authStore'
 import { useSubmissionStore } from '@/stores/submissionStore'
 
 const router = useRouter()
+const route = useRoute()
 const auth = useAuthStore()
 const submissionStore = useSubmissionStore()
 const sidebarCollapsed = ref(false)
@@ -163,6 +189,17 @@ async function handleLogout() {
 onMounted(() => {
   if (auth.user?.role?.name === 'Coordinador') {
     submissionStore.fetchSubmissions()
+  }
+  // Initialize collapsed on mobile/tablet screens
+  if (window.innerWidth < 768) {
+    sidebarCollapsed.value = true
+  }
+})
+
+// Auto-close sidebar on mobile when navigating
+watch(() => route.path, () => {
+  if (window.innerWidth < 768) {
+    sidebarCollapsed.value = true
   }
 })
 </script>
@@ -420,5 +457,149 @@ onMounted(() => {
   flex: 1;
   overflow-y: auto;
   min-width: 0;
+  padding: 2rem;
+}
+
+/* Mobile Header */
+.mobile-header {
+  display: none;
+  height: 60px;
+  background: linear-gradient(135deg, #11559C 0%, #0d4080 100%);
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1rem;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 999;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.menu-toggle-btn {
+  background: rgba(255, 255, 255, 0.12);
+  border: none;
+  border-radius: 8px;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: #ffffff;
+  transition: all 0.2s;
+}
+
+.menu-toggle-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.menu-toggle-btn svg {
+  width: 20px;
+  height: 20px;
+}
+
+.mobile-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.mobile-brand-icon {
+  width: 30px;
+  height: 30px;
+  background: #ffffff;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.mobile-brand-logo {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+}
+
+.mobile-brand-name {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: white;
+}
+
+/* Sidebar Overlay */
+.sidebar-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(2px);
+  z-index: 1000;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+.sidebar-overlay.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Responsive Media Queries */
+@media (max-width: 768px) {
+  .app-layout {
+    flex-direction: column;
+    padding-top: 60px; /* Space for fixed mobile header */
+  }
+
+  .mobile-header {
+    display: flex;
+  }
+
+  .sidebar-overlay {
+    display: block;
+  }
+
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 1001;
+    transform: translateX(-100%);
+    box-shadow: 5px 0 25px rgba(0, 0, 0, 0.15);
+    height: 100vh;
+    width: 260px !important; /* Force width on mobile */
+  }
+
+  .sidebar.collapsed {
+    transform: translateX(-100%);
+  }
+
+  .sidebar:not(.collapsed) {
+    transform: translateX(0);
+  }
+
+  /* Ensure items are fully visible in drawer */
+  .sidebar.collapsed .brand,
+  .sidebar.collapsed .nav-item span,
+  .sidebar.collapsed .user-details,
+  .sidebar.collapsed .nav-section-label,
+  .sidebar.collapsed .nav-badge {
+    display: flex;
+  }
+  
+  .sidebar.collapsed .brand {
+    display: flex;
+  }
+
+  .sidebar-header .collapse-btn {
+    display: none; /* Hide toggle button inside sidebar on mobile */
+  }
+
+  .main-content {
+    padding: 1.25rem;
+  }
 }
 </style>

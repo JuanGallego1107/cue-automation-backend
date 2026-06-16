@@ -753,4 +753,25 @@ function triggerToast(message) {
   opacity: 0;
   transform: translateX(40px);
 }
+
+@media (max-width: 480px) {
+  .drag-drop-zone {
+    padding: 1.5rem 1rem;
+    min-height: 140px;
+  }
+  .file-preview {
+    flex-direction: column !important;
+    align-items: center;
+    text-align: center;
+    padding: 1rem 0;
+  }
+  .file-details {
+    align-items: center;
+  }
+  .toast-notification {
+    left: 1rem;
+    right: 1rem;
+    max-width: none;
+  }
+}
 </style>

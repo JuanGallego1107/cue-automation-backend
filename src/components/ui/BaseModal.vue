@@ -114,4 +114,14 @@ defineEmits(['update:modelValue'])
 .modal-enter-from .modal-panel, .modal-leave-to .modal-panel {
   transform: scale(0.95) translateY(10px);
 }
+
+@media (max-width: 640px) {
+  .modal-panel {
+    max-width: 92vw !important;
+    border-radius: 16px;
+  }
+  .modal-header, .modal-body, .modal-footer {
+    padding: 1rem 1.25rem;
+  }
+}
 </style>
