@@ -42,7 +42,10 @@
 
       <div v-if="submission.subject" class="meta-row">
         <span class="meta-label">Asignatura:</span>
-        <span class="meta-val">{{ submission.subject.name }} ({{ submission.subject.code }})</span>
+        <span class="meta-val">
+          {{ submission.subject.name }} ({{ submission.subject.code }})
+          <span v-if="submissionSemester" class="semester-sub-badge"> - Sem. {{ submissionSemester }}</span>
+        </span>
       </div>
 
       <div v-if="submission.period" class="meta-row">
@@ -113,6 +116,14 @@ const truncatedFilename = computed(() => {
 
 const formattedDate = computed(() => {
   return formatDate(props.submission.created_at)
+})
+
+const submissionSemester = computed(() => {
+  if (!props.submission.subject || !props.submission.subject.programs) return null
+  const coordProgramId = props.submission.coordinator?.program_id || props.submission.coordinator?.program?.id
+  if (!coordProgramId) return null
+  const prog = props.submission.subject.programs.find(p => p.id === coordProgramId)
+  return prog ? prog.semester : null
 })
 
 function emitClick() {
@@ -311,6 +322,17 @@ function emitClick() {
 .sm-icon {
   width: 14px;
   height: 14px;
+}
+
+.semester-sub-badge {
+  font-size: 0.725rem;
+  color: var(--c-primary);
+  background: var(--c-primary-pale);
+  padding: 0.05rem 0.35rem;
+  border-radius: 4px;
+  font-weight: 600;
+  display: inline-block;
+  margin-left: 0.25rem;
 }
 
 @media (max-width: 480px) {

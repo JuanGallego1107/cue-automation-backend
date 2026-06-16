@@ -58,15 +58,14 @@
               <th>Código</th>
               <th>Nombre</th>
               <th>Créditos</th>
-              <th>Semestre</th>
-              <th>Programa Académico</th>
+              <th>Programa(s) / Semestre(s)</th>
               <th>Plan de Estudios</th>
               <th v-if="auth.hasPermission('subjects.update') || auth.hasPermission('subjects.delete')">Acciones</th>
             </tr>
           </thead>
           <tbody>
             <tr v-if="filteredSubjects.length === 0">
-              <td colspan="7" class="empty-row">No se encontraron asignaturas</td>
+              <td colspan="6" class="empty-row">No se encontraron asignaturas</td>
             </tr>
             <tr v-for="subject in filteredSubjects" :key="subject.id">
               <td class="code-cell">{{ subject.code }}</td>
@@ -74,9 +73,13 @@
                 <div class="subject-name">{{ subject.name }}</div>
               </td>
               <td>{{ subject.credits }}</td>
-              <td>Semestre {{ subject.semester }}</td>
               <td>
-                <span class="program-badge">{{ subject.program?.name || '—' }}</span>
+                <div class="programs-list">
+                  <span v-for="prog in subject.programs" :key="prog.id" class="program-semester-badge">
+                    {{ prog.name }} (Sem. {{ prog.semester }})
+                  </span>
+                  <span v-if="!subject.programs || subject.programs.length === 0" class="no-programs">—</span>
+                </div>
               </td>
               <td>
                 <a
@@ -144,29 +147,74 @@
           <span v-if="formErrors.name" class="field-error">{{ formErrors.name[0] }}</span>
         </div>
 
-        <div class="form-row">
-          <div class="form-group">
-            <label>Créditos</label>
-            <input v-model.number="form.credits" type="number" min="1" max="20" required />
-            <span v-if="formErrors.credits" class="field-error">{{ formErrors.credits[0] }}</span>
-          </div>
-
-          <div class="form-group">
-            <label>Semestre</label>
-            <input v-model.number="form.semester" type="number" min="1" max="12" required />
-            <span v-if="formErrors.semester" class="field-error">{{ formErrors.semester[0] }}</span>
-          </div>
+        <div class="form-group">
+          <label>Créditos</label>
+          <input v-model.number="form.credits" type="number" min="1" max="20" required />
+          <span v-if="formErrors.credits" class="field-error">{{ formErrors.credits[0] }}</span>
         </div>
 
-        <div class="form-group">
-          <label>Programa Académico</label>
-          <select v-model="form.program_id" required>
-            <option value="" disabled>Seleccionar programa</option>
-            <option v-for="prog in programs" :key="prog.id" :value="prog.id">
-              {{ prog.name }}
-            </option>
-          </select>
-          <span v-if="formErrors.program_id" class="field-error">{{ formErrors.program_id[0] }}</span>
+        <div class="programs-selector-section">
+          <label class="section-label">Programas Académicos y Semestres *</label>
+          
+          <div class="programs-selector-row">
+            <div class="form-group select-group">
+              <select v-model="tempProgram.program_id">
+                <option value="" disabled>Seleccionar programa</option>
+                <option 
+                  v-for="prog in programs" 
+                  :key="prog.id" 
+                  :value="prog.id"
+                  :disabled="isProgramSelected(prog.id)"
+                >
+                  {{ prog.name }}
+                </option>
+              </select>
+            </div>
+            
+            <div class="form-group semester-group">
+              <input 
+                v-model.number="tempProgram.semester" 
+                type="number" 
+                min="1" 
+                max="12" 
+                placeholder="Semestre (1-12)"
+              />
+            </div>
+            
+            <button 
+              type="button" 
+              class="btn-secondary add-prog-btn" 
+              @click="addProgramAssociation"
+              :disabled="!tempProgram.program_id || !tempProgram.semester"
+            >
+              Agregar
+            </button>
+          </div>
+          <span v-if="formErrors.programs" class="field-error">{{ formErrors.programs[0] }}</span>
+
+          <!-- Selected Programs List -->
+          <div class="selected-programs-list" v-if="form.programs.length > 0">
+            <div v-for="(assoc, index) in form.programs" :key="assoc.program_id" class="selected-program-item">
+              <div class="prog-info">
+                <span class="prog-name">{{ getProgramName(assoc.program_id) }}</span>
+                <span class="prog-semester">Semestre {{ assoc.semester }}</span>
+              </div>
+              <button 
+                type="button" 
+                class="btn-remove-prog" 
+                @click="removeProgramAssociation(index)"
+                title="Eliminar programa"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polyline points="3 6 5 6 21 6"/>
+                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+          <div v-else class="empty-programs-alert">
+            Debe asociar al menos un programa académico a esta asignatura.
+          </div>
         </div>
 
         <div class="form-group">
@@ -188,7 +236,7 @@
 
       <template #footer>
         <button class="btn-ghost" type="button" @click="showModal = false">Cancelar</button>
-        <button class="btn-primary" type="button" @click="saveSubject" :disabled="saving" id="btn-save-subject">
+        <button class="btn-primary" type="button" @click="saveSubject" :disabled="saving || form.programs.length === 0" id="btn-save-subject">
           <span v-if="saving" class="spinner-sm"></span>
           <span v-else>{{ editingSubject ? 'Guardar cambios' : 'Crear asignatura' }}</span>
         </button>
@@ -242,9 +290,13 @@ const form = reactive({
   code: '',
   name: '',
   credits: 1,
-  semester: 1,
-  program_id: '',
+  programs: [],
   curriculum: null,
+})
+
+const tempProgram = reactive({
+  program_id: '',
+  semester: 1,
 })
 
 // ── Computed / Filtered Subjects ──────────────────────────────────────────
@@ -301,14 +353,43 @@ function getCurriculumUrl(urlPath) {
   return `${baseUrl}${urlPath}`
 }
 
+// ── Association Helpers ────────────────────────────────────────────────────
+function isProgramSelected(programId) {
+  return form.programs.some(p => p.program_id === programId)
+}
+
+function addProgramAssociation() {
+  if (!tempProgram.program_id || !tempProgram.semester) return
+  if (isProgramSelected(tempProgram.program_id)) return
+  
+  form.programs.push({
+    program_id: tempProgram.program_id,
+    semester: tempProgram.semester,
+  })
+  
+  // Reset temp
+  tempProgram.program_id = ''
+  tempProgram.semester = 1
+}
+
+function removeProgramAssociation(index) {
+  form.programs.splice(index, 1)
+}
+
+function getProgramName(programId) {
+  const p = programs.value.find(prog => prog.id === programId)
+  return p ? p.name : 'Desconocido'
+}
+
 // ── Modal Helpers ──────────────────────────────────────────────────────────
 function resetForm() {
   form.code = ''
   form.name = ''
   form.credits = 1
-  form.semester = 1
-  form.program_id = ''
+  form.programs = []
   form.curriculum = null
+  tempProgram.program_id = ''
+  tempProgram.semester = 1
   formError.value = ''
   formErrors.value = {}
   
@@ -328,9 +409,13 @@ function openEdit(subject) {
   form.code = subject.code
   form.name = subject.name
   form.credits = subject.credits
-  form.semester = subject.semester
-  form.program_id = subject.program_id
+  form.programs = (subject.programs || []).map(p => ({
+    program_id: p.id,
+    semester: p.semester,
+  }))
   form.curriculum = null
+  tempProgram.program_id = ''
+  tempProgram.semester = 1
   formError.value = ''
   formErrors.value = {}
   showModal.value = true
@@ -343,6 +428,11 @@ function confirmDelete(subject) {
 
 // ── CRUD Actions ───────────────────────────────────────────────────────────
 async function saveSubject() {
+  if (form.programs.length === 0) {
+    formError.value = 'Debe asociar al menos un programa académico.'
+    return
+  }
+
   saving.value = true
   formError.value = ''
   formErrors.value = {}
@@ -352,8 +442,12 @@ async function saveSubject() {
     formData.append('code', form.code)
     formData.append('name', form.name)
     formData.append('credits', form.credits)
-    formData.append('semester', form.semester)
-    formData.append('program_id', form.program_id)
+    
+    // Append programs array
+    form.programs.forEach((prog, index) => {
+      formData.append(`programs[${index}][program_id]`, prog.program_id)
+      formData.append(`programs[${index}][semester]`, prog.semester)
+    })
     
     if (form.curriculum) {
       formData.append('curriculum', form.curriculum)
@@ -518,7 +612,15 @@ onMounted(() => {
 
 .subject-name { font-weight: 600; color: var(--c-text); font-size: 0.875rem; }
 
-.program-badge {
+/* Programs list in table */
+.programs-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  max-width: 350px;
+}
+
+.program-semester-badge {
   background: var(--c-primary-pale);
   border: 1px solid var(--c-primary-mid);
   color: var(--c-primary);
@@ -527,10 +629,13 @@ onMounted(() => {
   font-size: 0.775rem;
   font-weight: 500;
   display: inline-block;
-  max-width: 220px;
-  overflow: hidden;
-  text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.no-programs {
+  color: var(--c-text-faint);
+  font-style: italic;
+  font-size: 0.825rem;
 }
 
 .curriculum-link {
@@ -576,12 +681,6 @@ onMounted(() => {
 /* Form */
 .form-grid { display: flex; flex-direction: column; gap: 1rem; }
 
-.form-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1rem;
-}
-
 .form-group { display: flex; flex-direction: column; gap: 0.4rem; }
 .form-group label { font-size: 0.825rem; color: var(--c-text); font-weight: 500; }
 
@@ -602,6 +701,128 @@ onMounted(() => {
 
 .form-group input:focus,
 .form-group select:focus { border-color: var(--c-primary); box-shadow: 0 0 0 3px var(--c-primary-pale); }
+
+/* Form Multi-programs selector */
+.programs-selector-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  border: 1px solid var(--c-border);
+  padding: 1.25rem;
+  border-radius: 12px;
+  background: #f8fafc;
+}
+
+.section-label {
+  font-size: 0.825rem;
+  color: var(--c-text);
+  font-weight: 600;
+}
+
+.programs-selector-row {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr auto;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.btn-secondary {
+  background: var(--c-surface);
+  border: 1px solid var(--c-primary);
+  color: var(--c-primary);
+  padding: 0.7rem 1.25rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.2s;
+  height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: var(--c-primary-pale);
+}
+
+.btn-secondary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  border-color: var(--c-border);
+  color: var(--c-text-muted);
+}
+
+.selected-programs-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.selected-program-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  padding: 0.6rem 0.9rem;
+  border-radius: 8px;
+}
+
+.prog-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.prog-name {
+  font-size: 0.825rem;
+  font-weight: 600;
+  color: var(--c-text);
+}
+
+.prog-semester {
+  font-size: 0.75rem;
+  color: var(--c-text-muted);
+}
+
+.btn-remove-prog {
+  background: var(--c-danger-pale);
+  border: none;
+  color: var(--c-danger);
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.btn-remove-prog:hover {
+  background: rgba(207,99,107,0.2);
+}
+
+.btn-remove-prog svg {
+  width: 14px;
+  height: 14px;
+}
+
+.empty-programs-alert {
+  font-size: 0.8rem;
+  color: var(--c-text-muted);
+  font-style: italic;
+  padding: 0.75rem;
+  border: 1px dashed var(--c-border);
+  border-radius: 8px;
+  text-align: center;
+  background: var(--c-surface);
+}
 
 .file-upload-wrapper {
   border: 2px dashed var(--c-border);
@@ -717,6 +938,13 @@ onMounted(() => {
   }
   .data-table {
     min-width: 700px;
+  }
+  .programs-selector-row {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+  .add-prog-btn {
+    width: 100%;
   }
 }
 </style>

@@ -54,6 +54,7 @@
           <span class="label">Asignatura</span>
           <span class="val">
             {{ submission.subject ? `${submission.subject.name} (${submission.subject.code})` : '—' }}
+            <span v-if="submissionSemester" class="val-sub"> (Semestre {{ submissionSemester }})</span>
           </span>
         </div>
         <div class="detail-item">
@@ -242,6 +243,14 @@ const truncatedHash = computed(() => {
 const formattedCreatedAt = computed(() => formatDate(props.submission.created_at))
 const formattedUpdatedAt = computed(() => formatDate(props.submission.updated_at))
 const formattedReviewedAt = computed(() => formatDate(props.submission.reviewed_at))
+
+const submissionSemester = computed(() => {
+  if (!props.submission.subject || !props.submission.subject.programs) return null
+  const coordProgramId = props.submission.coordinator?.program_id || props.submission.coordinator?.program?.id
+  if (!coordProgramId) return null
+  const prog = props.submission.subject.programs.find(p => p.id === coordProgramId)
+  return prog ? prog.semester : null
+})
 </script>
 
 <style scoped>
@@ -322,6 +331,12 @@ const formattedReviewedAt = computed(() => formatDate(props.submission.reviewed_
 
 .text-dim {
   color: var(--c-text-muted);
+}
+
+.val-sub {
+  font-size: 0.8rem;
+  color: var(--c-text-muted);
+  font-weight: 400;
 }
 
 .font-sm {
